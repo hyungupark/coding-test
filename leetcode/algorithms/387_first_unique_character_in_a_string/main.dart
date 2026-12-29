@@ -1,37 +1,22 @@
 class FirstUniqueCharacterInAString {
-  // List
-  int firstUniqChar1(String s) {
-    List<int> alphabetNumArray = List<int>.filled(26, 0);
-    List<String> sArray = s.split("");
+  /**
+   * Counting Array + Two-Pass
+   *
+   * Complexities:
+   *   N - The Size of `s`
+   *   - Time Complexity: O(N)
+   *   - Space Complexity: O(1)
+   */
+  int firstUniqChar(String s) {
+    final List<int> alphabetNumArray = List<int>.filled(26, 0);
+    final int sLength = s.length;
 
-    for (String c in sArray) {
-      alphabetNumArray[c.codeUnitAt(0) - 'a'.codeUnitAt(0)] += 1;
+    for (int i = 0; i < sLength; i++) {
+      alphabetNumArray[s.codeUnitAt(i) - 97]++;
     }
 
-    for (int i = 0; i < sArray.length; i++) {
-      if (alphabetNumArray[sArray[i].codeUnitAt(0) - 'a'.codeUnitAt(0)] == 1) {
-        return i;
-      }
-    }
-
-    return -1;
-  }
-
-  // Map
-  int firstUniqChar2(String s) {
-    Map<String, int> alphabetNumMap = Map<String, int>.new();
-    List<String> sArray = s.split("");
-
-    for (String c in sArray) {
-      if (alphabetNumMap[c] == null) {
-        alphabetNumMap[c] = 0;
-      } else {
-        alphabetNumMap[c] = alphabetNumMap[c]! + 1;
-      }
-    }
-
-    for (int i = 0; i < sArray.length; i++) {
-      if (alphabetNumMap[sArray[i]] == 1) {
+    for (int i = 0; i < sLength; i++) {
+      if (alphabetNumArray[s.codeUnitAt(i) - 97] == 1) {
         return i;
       }
     }
@@ -41,12 +26,90 @@ class FirstUniqueCharacterInAString {
 
 
   // Solution
-  int solution(String s) {
-    final inputArr = s.split('');
+  /**
+   * Solution 1
+   * 
+   * Counting Array + Two-Pass
+   *
+   * Complexities:
+   *   N - The Size of `s`
+   *   - Time Complexity: O(N)
+   *   - Space Complexity: O(1)
+   */
+  int solution1(String s) {
+    final a = 'a'.codeUnitAt(0);
+    final counts = List<int>.filled(26, 0);
+    final codes = s.codeUnits;
 
-    for (final value in inputArr) {
-      if (inputArr.indexOf(value) == inputArr.lastIndexOf(value)) {
-        return inputArr.indexOf(value);
+    for (final c in codes) {
+      counts[c - a]++;
+    }
+
+    for (var i = 0; i < codes.length; i++) {
+      if (counts[codes[i] - a] == 1) {
+        return i;
+      }
+    }
+
+    return -1;
+  }
+
+  /**
+   * Solution 2
+   *
+   * Counting Array + Indexing + 1.5-Pass
+   *
+   * Complexities:
+   *   N - The Size of `s`
+   *   - Time Complexity: O(N)
+   *   - Space Complexity: O(1)
+   */
+  int solution2(String s) {
+    final a = 'a'.codeUnitAt(0);
+    final first = List<int>.filled(26, -1);
+    final codes = s.codeUnits;
+
+    for (var i = 0; i < codes.length; i++) {
+      final k = codes[i] - a;
+
+      if (first[k] == -1) {
+        first[k] = i;
+      } else {
+        first[k] = -2;
+      }
+    }
+
+    var ans = -1;
+
+    for (final idx in first) {
+      if (idx >= 0 && (ans == -1 || idx < ans)) {
+        ans = idx;
+      }
+    }
+
+    return ans;
+  }
+
+  /**
+   * Solution 3
+   *
+   * Map
+   *
+   * Complexities:
+   *   N - The Size of `s`
+   *   - Time Complexity: O(N)
+   *   - Space Complexity: O(1)
+   */
+  int solution3(String s) {
+    final counts = <int, int>{};
+
+    for (final c in s.codeUnits) {
+      counts.update(c, (v) => v + 1, ifAbsent: () => 1);
+    }
+
+    for (var i = 0; i < s.length; i++) {
+      if (counts[s.codeUnitAt(i)] == 1) {
+        return i;
       }
     }
 
